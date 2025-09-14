@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pay ₹250 — Universal Bible Quiz</title>
+  <style>
+    body{font-family:system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;padding:20px;text-align:center}
+    .card{max-width:420px;width:100%;}
+    button{margin:8px 6px;padding:12px 18px;font-size:16px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}
+    .muted{color:#555;margin-top:12px;font-size:14px}
+    .small{font-size:13px;color:#666;margin-top:6px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pay ₹250 — Universal Bible Quiz</h1>
+    <p>Tap the button to open your UPI app. If it doesn't open, use the copy button and paste the UPI ID into any UPI app.</p>
+
+    <div>
+      <button id="openBtn">Open UPI app</button>
+      <button id="copyBtn">Copy UPI ID</button>
+    </div>
+
+    <p id="status" class="muted"></p>
+    <p class="small">UPI ID: <strong>universalbiblequiz@ybl</strong></p>
+  </div>
+
+  <script>
+    // NOTE: keep the UPI string URL-encoded for safety
+    const upiUri = 'upi://pay?pa=universalbiblequiz@ybl&pn=Universal%20Bible%20Quiz&am=250&cu=INR&tn=Donation';
+    // Google Pay HTTPS fallback (works only for Google Pay users)
+    const googlePayFallback = 'https://tez.google.com/pay?pa=universalbiblequiz@ybl&pn=Universal%20Bible%20Quiz&am=250&cu=INR&tn=Donation';
+
+    const openBtn = document.getElementById('openBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const status = document.getElementById('status');
+
+    function tryOpenUpi() {
+      // Primary: try the UPI scheme
+      window.location.href = upiUri;
+
+      // fallback attempt: after a short delay try Google Pay https (may open GPay)
+      setTimeout(() => {
+        window.location.href = googlePayFallback;
+      }, 800);
+    }
+
+    openBtn.addEventListener('click', tryOpenUpi);
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText('universalbiblequiz@ybl')
+        .then(() => status.textContent = 'UPI ID copied to clipboard — paste into any UPI app to pay.')
+        .catch(() => status.textContent = 'Unable to copy automatically — please manually copy: universalbiblequiz@ybl');
+    });
+
+    // Try auto-opening when the page loads (works on many mobile browsers; user still sees fallback UI)
+    window.addEventListener('load', () => {
+      tryOpenUpi();
+    });
+  </script>
+</body>
+</html>
